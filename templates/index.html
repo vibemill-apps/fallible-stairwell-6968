@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spatial Study Planner - {{ session['username'] }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="logo">📍 Spatial Study Planner</h1>
+            <div class="user-bar">
+                <span>Welcome, <strong>{{ session['username'] }}</strong></span>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="add-task">
+            <h2>Pin a new task</h2>
+            <form action="{{ url_for('create_task') }}" method="POST">
+                <div class="form-row">
+                    <input type="text" name="title" placeholder="What do you need to do?" required>
+                    <input type="text" name="location" placeholder="Location (e.g. Library 2nd floor)">
+                </div>
+                <textarea name="description" placeholder="Notes or details..."></textarea>
+                <button type="submit" class="btn btn-primary">➕ Pin Task</button>
+            </form>
+        </section>
+
+        <section class="filter-bar">
+            <form method="GET" action="{{ url_for('index') }}">
+                <label for="location">Filter by location:</label>
+                <select name="location" id="location" onchange="this.form.submit()">
+                    <option value="">All locations</option>
+                    {% for loc in locations %}
+                        <option value="{{ loc }}" {% if current_location == loc %}selected{% endif %}>{{ loc }}</option>
+                    {% endfor %}
+                </select>
+                {% if current_location %}
+                    <a href="{{ url_for('index') }}" class="btn btn-small btn-outline">Clear filter</a>
+                {% endif %}
+            </form>
+        </section>
+
+        <section class="task-grid">
+            {% if tasks %}
+                {% for task in tasks %}
+                    <div class="task-card {% if task.completed %}completed{% endif %}">
+                        <div class="task-header">
+                            <h3>{{ task.title }}</h3>
+                            {% if task.location %}
+                                <span class="location-badge">📍 {{ task.location }}</span>
+                            {% endif %}
+                        </div>
+                        {% if task.description %}
+                            <p class="task-desc">{{ task.description }}</p>
+                        {% endif %}
+                        <div class="task-actions">
+                            <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-small {% if task.completed %}btn-secondary{% else %}btn-success{% endif %}">
+                                    {% if task.completed %}↩ Undo{% else %}✓ Complete{% endif %}
+                                </button>
+                            </form>
+                            <a href="{{ url_for('edit_task', task_id=task.id) }}" class="btn btn-small btn-outline">✎ Edit</a>
+                            <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this task?')">
+                                <button type="submit" class="btn btn-small btn-danger">🗑 Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-state">No tasks yet. Pin your first study goal!</p>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>
