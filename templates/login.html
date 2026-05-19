@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spatial Study Planner - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container login-container">
+        <h1 class="logo">📍 Spatial Study Planner</h1>
+        <p class="subtitle">Pin your tasks to real places</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form method="POST">
+            <label for="username">Enter your name to start:</label>
+            <input type="text" id="username" name="username" placeholder="e.g. Alex" required>
+            <button type="submit" class="btn btn-primary">Start Planning</button>
+        </form>
+    </div>
+</body>
+</html>
+<!-- idk -->
